@@ -44,6 +44,17 @@ Every record has a **stable ID** created once on the phone or box. That ID is ho
 | `ConflictingDayTotals` | More than one day total for a product. |
 | `CollectionGap` | Sales ≠ money received, and at least one receipt was declared. A "yes, it was discount" answer is recorded as an `ExtraDiscountEntry`; "no" or skip leaves the gap open. |
 
+## Sentence parser (English prototype)
+`SaleParser` turns one sentence about one product into a sale draft: "sold ten teas, two at eight", "80 teas today, ten went for 8", "4 samosa at 12".
+- Number words, "a dozen", "a hundred and twenty" are understood. Adjacent numbers are never merged ("two eight" is not 10).
+- "today", "total", "in all", "whole day" mark a day total.
+- A tier at the list price is not a discount.
+- It asks instead of guessing when: no known product, more than one product, no quantity, "for 25" without "each" (per item or total?), or more bargained units than sold.
+- The app must read back the interpretation before saving.
+
+## Answering closing questions
+`CloseAnswers` turns answers into records: gap was discount → `ExtraDiscountEntry`; "was the rest cash?" yes → cash `ReceiptEntry`; overlap answered → updated day total. Only a shortfall can become discount or cash. "No" or skip changes nothing.
+
 ## Not in the core (app layer)
 - Parsing speech or payment notifications into records.
 - Discarding personal payments: they must be dropped **before** reaching the ledger and never stored, logged or synced.
